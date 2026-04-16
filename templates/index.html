@@ -4,336 +4,594 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Schengen Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #f0f2f5;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #1a202c;
-      --muted: #718096;
-      --ok: #38a169;
-      --ok-bg: #f0fff4;
-      --ok-border: #9ae6b4;
-      --warn: #d97706;
-      --warn-bg: #fffbeb;
-      --warn-border: #fcd34d;
-      --over: #e53e3e;
-      --over-bg: #fff5f5;
-      --over-border: #feb2b2;
-      --accent: #4f46e5;
-      --accent-hover: #4338ca;
-      --schengen-badge: #ebf4ff;
-      --schengen-text: #2b6cb0;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
-      --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+      --page-bg:      #f7f7f8;
+      --card-bg:      #ffffff;
+      --border:       #e5e7eb;
+      --border-light: #f3f4f6;
+      --text:         #111827;
+      --text-muted:   #6b7280;
+      --text-subtle:  #9ca3af;
+      --accent:       #2563eb;
+      --accent-hover: #1d4ed8;
+      --ok:           #16a34a;
+      --ok-bg:        #f0fdf4;
+      --ok-border:    #bbf7d0;
+      --warn:         #d97706;
+      --warn-bg:      #fffbeb;
+      --warn-border:  #fde68a;
+      --over:         #dc2626;
+      --over-bg:      #fef2f2;
+      --over-border:  #fecaca;
+      --plan:         #7c3aed;
+      --plan-bg:      #faf5ff;
+      --plan-border:  #ddd6fe;
+      --active-bg:    #f0fdf4;
+      --planned-bg:   #EBF5FF;
+      --shadow-sm:    0 1px 2px rgba(0,0,0,.05);
+      --shadow:       0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --radius:       8px;
+      --radius-sm:    6px;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--page-bg);
       color: var(--text);
+      font-size: 0.875rem;
+      line-height: 1.5;
       min-height: 100vh;
-      padding: 24px 16px 48px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 760px;
+    /* ── Page header ─────────────────────────────────────────────── */
+    .page-header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1040px;
       margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-
-    /* ── Header ── */
-    header {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-    header h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-    header p {
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    /* ── Cards ── */
-    .card {
-      background: var(--card);
+    .page-title    { font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; }
+    .page-subtitle { font-size: 0.78rem; color: var(--text-muted); margin-top: 1px; }
+    .today-chip {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--page-bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 24px;
-      margin-bottom: 20px;
+      border-radius: 999px;
+      padding: 4px 12px;
+      white-space: nowrap;
     }
-    .card-title {
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
+
+    /* ── Layout ──────────────────────────────────────────────────── */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    /* ── Section groups ──────────────────────────────────────────── */
+    .section-group {
+      border-radius: 12px;
+      padding: 16px;
       margin-bottom: 16px;
     }
+    .section-group-today    { background: #eef4ff; border: 1px solid #bfdbfe; }
+    .section-group-forecast { background: #f5f3ff; border: 1px solid var(--plan-border); }
+    .section-group-trips    { background: #f3f4f6; border: 1px solid var(--border); }
 
-    /* ── Status card ── */
-    #status-card {
+    /* ── Section banners ─────────────────────────────────────────── */
+    .section-banner {
       display: flex;
       align-items: center;
-      gap: 28px;
-      flex-wrap: wrap;
-    }
-    #status-card.ok    { border-color: var(--ok-border);   background: var(--ok-bg); }
-    #status-card.warning { border-color: var(--warn-border); background: var(--warn-bg); }
-    #status-card.over  { border-color: var(--over-border);  background: var(--over-bg); }
-
-    .arc-wrap {
-      flex-shrink: 0;
-      width: 120px;
-      height: 120px;
-      position: relative;
-    }
-    .arc-wrap svg {
-      width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
-    }
-    .arc-track { fill: none; stroke: #e2e8f0; stroke-width: 10; }
-    .arc-fill  { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .5s ease, stroke .4s; }
-    .arc-label {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      line-height: 1.1;
-    }
-    .arc-label .big  { font-size: 2rem; font-weight: 700; }
-    .arc-label .small { font-size: 0.65rem; color: var(--muted); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
-
-    .status-meta { flex: 1; min-width: 180px; }
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 2px 4px 14px;
       margin-bottom: 12px;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
     }
-    .status-badge .dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
+    .section-banner-left { min-width: 0; }
+    .section-banner-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
     }
-    .ok    .status-badge { background: #c6f6d5; color: var(--ok); }
-    .warning .status-badge { background: #fef3c7; color: var(--warn); }
-    .over  .status-badge { background: #fed7d7; color: var(--over); }
-    .ok    .status-badge .dot { background: var(--ok); }
-    .warning .status-badge .dot { background: var(--warn); }
-    .over  .status-badge .dot { background: var(--over); }
+    .section-banner-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .section-banner-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tag-today { background: #dbeafe; color: var(--accent); }
 
-    .stats-grid {
+    /* Effective date chip — flatpickr attaches to this */
+    .date-chip {
+      background: #fff;
+      border: 1px solid var(--plan-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--plan);
+      cursor: pointer;
+      width: 100%;
+      display: block;
+      transition: border-color .15s, box-shadow .15s;
+      caret-color: transparent;
+    }
+    .date-chip:hover  { border-color: #a78bfa; }
+    .date-chip:focus  { outline: none; border-color: var(--plan); box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
+    .date-chip.flatpickr-input { background-image: none; }
+
+    /* ── Summary strips ──────────────────────────────────────────── */
+    .summary-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
+      margin-bottom: 0;
     }
-    .stat { text-align: center; }
-    .stat-value { font-size: 1.5rem; font-weight: 700; }
-    .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .window-note {
-      margin-top: 14px;
-      font-size: 0.75rem;
-      color: var(--muted);
+    .forecast-strip {
+      grid-template-columns: repeat(4, 1fr);
     }
 
-    /* ── Add trip form ── */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
-    .form-group label { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
-    .form-group.full { grid-column: 1 / -1; }
-
-    input[type="date"], select {
-      padding: 9px 12px;
+    /* Stat cards */
+    .stat-card {
+      background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px 16px;
+    }
+    .stat-card.forecast-card {
+      background: #fafafa;
+      border-style: dashed;
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .stat-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .stat-number {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .stat-denom {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .stat-sublabel {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Progress bar */
+    .progress-track {
+      height: 5px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ok);
+      width: 0%;
+      transition: width .5s ease, background-color .4s;
+    }
+
+    /* Status pill */
+    .status-pill-wrap { margin-bottom: 6px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-pill.neutral { background: var(--border-light); color: var(--text-muted);  border-color: var(--border); }
+    .status-pill.neutral .status-dot { background: var(--text-subtle); }
+    .status-pill.ok      { background: var(--ok-bg);   color: var(--ok);   border-color: var(--ok-border); }
+    .status-pill.ok      .status-dot { background: var(--ok); }
+    .status-pill.warning { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .status-pill.warning .status-dot { background: var(--warn); }
+    .status-pill.over    { background: var(--over-bg); color: var(--over); border-color: var(--over-border); }
+    .status-pill.over    .status-dot { background: var(--over); }
+
+
+    /* ── Cards ───────────────────────────────────────────────────── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+      margin-bottom: 14px;
+    }
+    .card-flush { padding: 0; overflow: hidden; }
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-heading { font-size: 0.875rem; font-weight: 600; }
+
+    /* ── Forms ───────────────────────────────────────────────────── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1.6fr 2fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 0.73rem; font-weight: 500; color: var(--text-muted); }
+
+    input[type="text"], input[type="date"], select {
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.875rem;
       color: var(--text);
       background: #fff;
       width: 100%;
-      transition: border-color .15s;
-      -webkit-appearance: none;
+      transition: border-color .15s, box-shadow .15s;
     }
-    input[type="date"]:focus, select:focus {
+    input[type="text"]:focus, select:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(79,70,229,.1);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
     }
+    input[readonly] { cursor: pointer; }
 
-    .btn-add {
-      grid-column: 1 / -1;
-      padding: 11px;
+    .btn-primary {
+      padding: 8px 16px;
       background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
       transition: background .15s, transform .1s;
+      height: 36px;
     }
-    .btn-add:hover { background: var(--accent-hover); }
-    .btn-add:active { transform: scale(0.98); }
+    .btn-primary:hover  { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary.plan   { background: var(--plan); }
+    .btn-primary.plan:hover { background: #6d28d9; }
 
-    .form-error {
+    .form-error-row {
       grid-column: 1 / -1;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--over);
-      min-height: 18px;
+      min-height: 16px;
     }
 
-    /* ── Trip list ── */
-    #trips-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-
-    .trip-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
+    /* ── Flatpickr overrides ─────────────────────────────────────── */
+    .flatpickr-calendar {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      animation: slideIn .2s ease;
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0,0,0,.1);
+      font-family: inherit;
     }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(-6px); }
+    .flatpickr-day.selected,
+    .flatpickr-day.startRange,
+    .flatpickr-day.endRange,
+    .flatpickr-day.selected:hover,
+    .flatpickr-day.startRange:hover,
+    .flatpickr-day.endRange:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .flatpickr-day.inRange {
+      background: #dbeafe;
+      border-color: #dbeafe;
+      box-shadow: -5px 0 0 #dbeafe, 5px 0 0 #dbeafe;
+    }
+    .flatpickr-day.today { border-color: var(--accent); }
+    .flatpickr-months .flatpickr-month,
+    .flatpickr-current-month input.cur-year {
+      color: var(--text);
+    }
+
+    /* ── Data table ──────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table thead th {
+      padding: 9px 16px;
+      text-align: left;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: #f9fafb;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .data-table thead th:first-child { padding-left: 20px; }
+    .data-table thead th:last-child  { padding-right: 20px; }
+
+    .data-table tbody tr { border-bottom: 1px solid var(--border-light); transition: filter .1s; }
+    .data-table tbody tr:last-child { border-bottom: none; }
+    .data-table tbody tr.row-past-alt td  { background: #fafafa; }
+    .data-table tbody tr.row-planned td   { background: var(--planned-bg); }
+    .data-table tbody tr.row-active td    { background: var(--active-bg); }
+    .data-table tbody tr:hover { filter: brightness(.97); }
+
+    .data-table td {
+      padding: 11px 16px;
+      vertical-align: middle;
+    }
+    .data-table td:first-child { padding-left: 20px; }
+    .data-table td:last-child  { padding-right: 20px; }
+
+    .td-flag    { font-size: 1.2rem; width: 36px; }
+    .td-country { font-weight: 500; }
+    .td-date    { color: var(--text-muted); white-space: nowrap; }
+    .td-num     { font-variant-numeric: tabular-nums; text-align: right; }
+    .td-counted { font-weight: 600; color: var(--accent); text-align: right; }
+    .td-muted   { color: var(--text-subtle); text-align: right; }
+    .td-badges  { white-space: nowrap; }
+    .td-action  { text-align: right; width: 36px; }
+
+    .table-empty td {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+    .empty-icon { font-size: 1.75rem; margin-bottom: 8px; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-3px); }
       to   { opacity: 1; transform: translateY(0); }
     }
-    .trip-item.non-schengen { background: #fafafa; }
+    .data-table tbody tr { animation: fadeIn .15s ease; }
 
-    .trip-flag { font-size: 1.4rem; flex-shrink: 0; }
-
-    .trip-info { flex: 1; min-width: 0; }
-    .trip-country {
+    /* ── Badges ──────────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      font-size: 0.67rem;
       font-weight: 600;
-      font-size: 0.9rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .trip-dates { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-
-    .trip-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-    .trip-days { font-size: 0.85rem; font-weight: 600; }
-    .trip-badge {
-      font-size: 0.65rem;
-      font-weight: 600;
+      letter-spacing: 0.04em;
       padding: 2px 7px;
       border-radius: 999px;
-      letter-spacing: 0.04em;
     }
-    .badge-schengen  { background: var(--schengen-badge); color: var(--schengen-text); }
-    .badge-other     { background: #f3f4f6; color: #6b7280; }
+    .badge + .badge { margin-left: 4px; }
+    .badge-blue    { background: #eff6ff; color: #1d4ed8; }
+    .badge-gray    { background: #f3f4f6; color: #6b7280; }
+    .badge-purple  { background: #f5f3ff; color: var(--plan); }
+    .badge-green   { background: var(--ok-bg); color: var(--ok); }
+    .badge-ok      { background: var(--ok-bg);   color: var(--ok);   }
+    .badge-warning { background: var(--warn-bg); color: var(--warn); }
+    .badge-over    { background: var(--over-bg); color: var(--over); }
 
-    .btn-delete {
-      flex-shrink: 0;
+    /* ── Row delete ──────────────────────────────────────────────── */
+    .btn-row-delete {
       background: none;
       border: none;
       cursor: pointer;
-      color: #cbd5e0;
-      padding: 4px;
-      border-radius: 6px;
-      font-size: 1.1rem;
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+      padding: 4px 6px;
+      border-radius: 4px;
       line-height: 1;
       transition: color .15s, background .15s;
     }
-    .btn-delete:hover { color: var(--over); background: #fff5f5; }
+    .btn-row-delete:hover { color: var(--over); background: var(--over-bg); }
 
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--muted);
-      font-size: 0.9rem;
+    /* ── Responsive ──────────────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .forecast-strip   { grid-template-columns: repeat(2, 1fr); }
     }
-    .empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
-
-    /* ── Responsive ── */
-    @media (max-width: 480px) {
-      .form-grid { grid-template-columns: 1fr; }
-      .form-group.full { grid-column: 1; }
-      .btn-add { grid-column: 1; }
-      .form-error { grid-column: 1; }
-      .stats-grid { grid-template-columns: repeat(3, 1fr); }
-      #status-card { flex-direction: column; align-items: flex-start; }
+    @media (max-width: 640px) {
+      .section-banner   { flex-wrap: wrap; gap: 10px; }
+      .summary-strip    { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .forecast-strip   { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .section-group    { padding: 12px; }
+    }
+    @media (max-width: 600px) {
+      .container        { padding: 16px 14px 48px; }
+      .header-inner     { padding: 14px; }
+      .today-chip       { display: none; }
+      .form-row         { grid-template-columns: 1fr; }
+      .form-row .btn-primary { width: 100%; }
+    }
+    @media (max-width: 440px) {
+      .summary-strip  { grid-template-columns: 1fr; }
+      .forecast-strip { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Schengen Calculator</h1>
-      <p>Track your 90/180-day visa allowance across the Schengen zone</p>
-    </header>
 
-    <!-- Status -->
-    <div class="card" id="status-card">
-      <div class="arc-wrap">
-        <svg viewBox="0 0 120 120">
-          <circle class="arc-track" cx="60" cy="60" r="50"/>
-          <circle class="arc-fill" id="arc-fill" cx="60" cy="60" r="50"
-                  stroke-dasharray="314" stroke-dashoffset="314"/>
-        </svg>
-        <div class="arc-label">
-          <span class="big" id="arc-number">0</span>
-          <span class="small">/ 90 days</span>
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-inner">
+      <div>
+        <h1 class="page-title">Schengen Calculator</h1>
+        <p class="page-subtitle">90/180-day rolling window tracker</p>
+      </div>
+      <div class="today-chip" id="today-chip" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ── Section 1: today ─────────────────────────────────────── -->
+    <div class="section-group section-group-today">
+    <div class="section-banner section-banner-today">
+      <div class="section-banner-left">
+        <div class="section-banner-title">Schengen days as of today</div>
+        <div class="section-banner-sub">180-day window: <span id="window-range">—</span></div>
+      </div>
+      <span class="section-banner-tag tag-today" id="today-banner-chip"></span>
+    </div>
+
+    <div class="summary-strip">
+
+      <!-- Days used -->
+      <div class="stat-card">
+        <p class="stat-label">Days used</p>
+        <div class="stat-value-row">
+          <span class="stat-number" id="days-used-number">0</span>
+          <span class="stat-denom">/ 90</span>
         </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="stat-sublabel" id="used-sublabel">No Schengen trips recorded</p>
       </div>
 
-      <div class="status-meta">
-        <div class="status-badge" id="status-badge">
-          <span class="dot"></span>
-          <span id="status-text">No trips yet</span>
+      <!-- Days remaining -->
+      <div class="stat-card">
+        <p class="stat-label">Days remaining</p>
+        <div class="stat-value-row">
+          <span class="stat-number" id="days-remaining-number">90</span>
+          <span class="stat-denom">days</span>
         </div>
-        <div class="stats-grid">
-          <div class="stat">
-            <div class="stat-value" id="stat-used">0</div>
-            <div class="stat-label">Used</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="stat-remaining">90</div>
-            <div class="stat-label">Left</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="stat-over">—</div>
-            <div class="stat-label">Over</div>
-          </div>
+        <p class="stat-sublabel" id="days-over-note">&nbsp;</p>
+      </div>
+
+      <!-- Status -->
+      <div class="stat-card">
+        <p class="stat-label">Status</p>
+        <div class="status-pill-wrap">
+          <span class="status-pill neutral" id="status-badge">
+            <span class="status-dot"></span>
+            <span id="status-text">No trips yet</span>
+          </span>
         </div>
-        <div class="window-note" id="window-note">Rolling 180-day window</div>
+        <p class="stat-sublabel" id="status-sublabel">&nbsp;</p>
+      </div>
+
+    </div><!-- /summary-strip -->
+    </div><!-- /section-group-today -->
+
+    <!-- ── Section 2: forecast ───────────────────────────────────── -->
+    <div class="section-group section-group-forecast">
+    <div class="section-banner section-banner-forecast">
+      <div class="section-banner-left">
+        <div class="section-banner-title">Calculate Schengen days as of a future date</div>
+        <div class="section-banner-sub">Select any date to project your allowance usage</div>
       </div>
     </div>
 
-    <!-- Add trip -->
-    <div class="card">
-      <div class="card-title">Add a trip</div>
-      <div class="form-grid">
+    <div class="summary-strip forecast-strip" id="forecast-strip">
+
+      <div class="stat-card forecast-card forecast-date-card">
+        <p class="stat-label">As of date</p>
+        <input type="text" id="effective-date-picker" class="date-chip" readonly />
+        <p class="stat-sublabel" style="margin-top:8px">Click to change date</p>
+      </div>
+
+      <div class="stat-card forecast-card">
+        <p class="stat-label">Projected days used</p>
+        <div class="stat-value-row">
+          <span class="stat-number" id="fc-used">—</span>
+          <span class="stat-denom">/ 90</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="fc-progress"></div>
+        </div>
+        <p class="stat-sublabel" id="fc-used-sub">&nbsp;</p>
+      </div>
+
+      <div class="stat-card forecast-card">
+        <p class="stat-label">Projected remaining</p>
+        <div class="stat-value-row">
+          <span class="stat-number" id="fc-remaining">—</span>
+          <span class="stat-denom">days</span>
+        </div>
+        <p class="stat-sublabel" id="fc-over-note">&nbsp;</p>
+      </div>
+
+      <div class="stat-card forecast-card">
+        <p class="stat-label">Projected status</p>
+        <div class="status-pill-wrap">
+          <span class="status-pill neutral" id="fc-status-badge">
+            <span class="status-dot"></span>
+            <span id="fc-status-text">—</span>
+          </span>
+        </div>
+        <p class="stat-sublabel" id="fc-status-sub">&nbsp;</p>
+      </div>
+
+    </div><!-- /forecast-strip -->
+    </div><!-- /section-group-forecast -->
+
+    <!-- ── Section 3: trips ──────────────────────────────────────── -->
+    <div class="section-group section-group-trips">
+    <div class="section-banner">
+      <div class="section-banner-left">
+        <div class="section-banner-title">My trips</div>
+        <div class="section-banner-sub">Add past or future trips — future dates are tracked as planned</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="form-row">
         <div class="form-group">
-          <label for="arrival">Arrival date</label>
-          <input type="date" id="arrival" />
+          <label>Date range</label>
+          <input type="text" id="date-range-past" placeholder="Arrival → Departure" readonly />
         </div>
         <div class="form-group">
-          <label for="departure">Departure date</label>
-          <input type="date" id="departure" />
-        </div>
-        <div class="form-group full">
-          <label for="country">Destination country</label>
+          <label for="country">Destination</label>
           <select id="country">
             <option value="" disabled selected>Select a country…</option>
             <optgroup label="Schengen Zone">
@@ -348,64 +606,134 @@
             </optgroup>
           </select>
         </div>
-        <div class="form-error" id="form-error"></div>
-        <button class="btn-add" onclick="addTrip()">Add trip</button>
+        <button class="btn-primary" onclick="addTrip()">Add trip</button>
+        <div class="form-error-row" id="form-error"></div>
       </div>
     </div>
 
-    <!-- Trip list -->
-    <div class="card">
-      <div class="card-title">Your trips</div>
-      <ul id="trips-list">
-        <li class="empty-state">
-          <div class="icon">✈️</div>
-          <div>No trips added yet.<br>Add your first trip above.</div>
-        </li>
-      </ul>
+    <!-- ── All trips table ────────────────────────────────────────── -->
+    <div class="card card-flush">
+      <div class="card-header-row">
+        <h2 class="card-heading">All trips</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Destination</th>
+              <th>Arrival</th>
+              <th>Departure</th>
+              <th style="text-align:right">Duration</th>
+              <th style="text-align:right">Counted</th>
+              <th>Type</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="trips-tbody">
+            <tr class="table-empty">
+              <td colspan="8">
+                <div class="empty-icon">✈️</div>
+                No trips yet — add your first trip above.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
+    </div><!-- /section-group-trips -->
 
+  </div><!-- /container -->
+
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script>
+    // ── State ─────────────────────────────────────────────────────
     const STORAGE_KEY = 'schengen_trips_v1';
+    const PLAN_KEY    = 'schengen_planned_v1';
 
-    let trips = loadTrips();
+    let trips        = loadFromStorage(STORAGE_KEY);
+    let plannedTrips = loadFromStorage(PLAN_KEY);
+    let lastPastResults = [];
+    let lastPlanResults = [];
+    let pastPicker = null;
+    let effectiveDatePicker = null;
+    let effectiveDate = toISODateStatic(new Date()); // default: today
 
-    // ── Persistence ──────────────────────────────────────────────
+    // ── Persistence ───────────────────────────────────────────────
+    function loadFromStorage(key) {
+      try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+    }
+    function saveTrips()   { localStorage.setItem(STORAGE_KEY, JSON.stringify(trips)); }
+    function savePlanned() { localStorage.setItem(PLAN_KEY, JSON.stringify(plannedTrips)); }
 
-    function loadTrips() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch { return []; }
+    // ── Init ──────────────────────────────────────────────────────
+    function initWindowCard() {
+      const today = new Date();
+      const start = new Date(today);
+      start.setDate(start.getDate() - 179);
+      document.getElementById('window-range').textContent =
+        fmtDateObj(start) + ' – ' + fmtDateObj(today);
+      const todayLabel = today.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+      document.getElementById('today-chip').textContent = 'Today: ' + todayLabel;
+      document.getElementById('today-banner-chip').textContent = todayLabel;
     }
 
-    function saveTrips() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+    function initPickers() {
+      const rangeShared = {
+        mode: 'range',
+        dateFormat: 'Y-m-d',
+        allowInput: false,
+        disableMobile: true,
+      };
+      pastPicker = flatpickr('#date-range-past', {
+        ...rangeShared,
+        onClose(dates, str, fp) {
+          if (dates.length === 1) fp.clear();
+        },
+      });
+
+      effectiveDatePicker = flatpickr('#effective-date-picker', {
+        dateFormat: 'j M Y',     // display as "16 Apr 2026"
+        allowInput: false,
+        disableMobile: true,
+        defaultDate: new Date(),
+        onChange(dates) {
+          if (dates[0]) {
+            effectiveDate = toISODate(dates[0]);
+            recalculateForecast();
+          }
+        },
+      });
     }
 
-    // ── Add / delete ─────────────────────────────────────────────
-
+    // ── Trips: add / delete ───────────────────────────────────────
     function addTrip() {
-      const arrival   = document.getElementById('arrival').value;
-      const departure = document.getElementById('departure').value;
-      const country   = document.getElementById('country').value;
-      const errEl     = document.getElementById('form-error');
+      const dates   = pastPicker.selectedDates;
+      const country = document.getElementById('country').value;
+      const errEl   = document.getElementById('form-error');
       errEl.textContent = '';
 
-      if (!arrival || !departure || !country) {
-        errEl.textContent = 'Please fill in all fields.';
-        return;
-      }
-      if (departure < arrival) {
-        errEl.textContent = 'Departure must be on or after arrival.';
-        return;
+      if (dates.length < 2 || !country) {
+        errEl.textContent = 'Please select a date range and a destination.'; return;
       }
 
-      trips.push({ id: Date.now().toString(), arrival, departure, country });
-      saveTrips();
-      document.getElementById('arrival').value = '';
-      document.getElementById('departure').value = '';
+      const arrival   = toISODate(dates[0]);
+      const departure = toISODate(dates[1]);
+      const today     = toISODateStatic(new Date());
+      const trip      = { id: Date.now().toString(), arrival, departure, country };
+
+      pastPicker.clear();
       document.getElementById('country').value = '';
-      recalculate();
+
+      if (arrival > today) {
+        plannedTrips.push(trip);
+        savePlanned();
+        recalculatePlan();
+      } else {
+        trips.push(trip);
+        saveTrips();
+        recalculate();
+      }
     }
 
     function deleteTrip(id) {
@@ -414,111 +742,224 @@
       recalculate();
     }
 
-    // ── Calculate ────────────────────────────────────────────────
+    function deletePlannedTrip(id) {
+      plannedTrips = plannedTrips.filter(t => t.id !== id);
+      savePlanned();
+      recalculatePlan();
+    }
 
+    // ── Calculate: current status + optionally plan ───────────────
     async function recalculate() {
-      const res = await fetch('/calculate', {
+      const hasPlan = plannedTrips.length > 0;
+
+      const fetches = [
+        fetch('/calculate', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ trips }) }),
+        ...(hasPlan ? [
+          fetch('/plan', { method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ past_trips: trips, planned_trips: plannedTrips }) }),
+        ] : []),
+      ];
+
+      const responses = await Promise.all(fetches);
+      const calcData  = await responses[0].json();
+
+      renderStatus(calcData);
+      lastPastResults = calcData.trips || [];
+
+      if (hasPlan) {
+        const planData = await responses[1].json();
+        lastPlanResults = planData.planned_trips || [];
+      }
+
+      renderCombinedTrips();
+      recalculateForecast();
+    }
+
+    // ── Calculate: plan when planned trips change ─────────────────
+    async function recalculatePlan() {
+      if (plannedTrips.length === 0) {
+        lastPlanResults = [];
+        renderCombinedTrips();
+      } else {
+        const planRes  = await fetch('/plan', { method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ past_trips: trips, planned_trips: plannedTrips }) });
+        const planData = await planRes.json();
+        lastPlanResults = planData.planned_trips || [];
+        renderCombinedTrips();
+      }
+
+      recalculateForecast();
+    }
+
+    // ── Calculate: forecast for the current effective date ────────
+    async function recalculateForecast() {
+      const res = await fetch('/forecast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trips }),
+        body: JSON.stringify({
+          past_trips:     trips,
+          planned_trips:  plannedTrips,
+          effective_date: effectiveDate,
+        }),
       });
-      const data = await res.json();
-      renderStatus(data);
-      renderTrips(data.trips);
+      renderForecastRow(await res.json());
     }
 
-    // ── Render status ────────────────────────────────────────────
-
+    // ── Render: current status cards ─────────────────────────────
     function renderStatus(data) {
-      const card    = document.getElementById('status-card');
-      const arcFill = document.getElementById('arc-fill');
-      const arcNum  = document.getElementById('arc-number');
-      const badge   = document.getElementById('status-badge');
-      const badgeText = document.getElementById('status-text');
-      const statUsed      = document.getElementById('stat-used');
-      const statRemaining = document.getElementById('stat-remaining');
-      const statOver      = document.getElementById('stat-over');
-      const windowNote    = document.getElementById('window-note');
+      const used = data.total_days;
 
-      // Arc: circumference = 2π×50 ≈ 314
-      const pct    = Math.min(data.total_days / 90, 1);
-      const offset = 314 - pct * 314;
-      arcFill.style.strokeDashoffset = offset;
+      document.getElementById('days-used-number').textContent = used;
+      const fill = document.getElementById('progress-fill');
+      fill.style.width           = Math.min(used / 90 * 100, 100) + '%';
+      fill.style.backgroundColor = progressColor(used);
+      document.getElementById('used-sublabel').textContent =
+        used > 0 ? `${used} of 90 days consumed` : 'No Schengen trips recorded';
 
-      const colors = { ok: '#38a169', warning: '#d97706', over: '#e53e3e' };
-      arcFill.style.stroke = colors[data.status] || colors.ok;
+      document.getElementById('days-remaining-number').textContent = data.days_remaining;
+      document.getElementById('days-over-note').textContent =
+        data.days_over > 0 ? `${data.days_over}d over limit` : '\u00a0';
 
-      arcNum.textContent = data.total_days;
-
-      card.className = 'card ' + data.status;
-
-      const labels = { ok: 'OK — Within limit', warning: 'Warning — Approaching limit', over: 'Over limit' };
-      badgeText.textContent = trips.length === 0 ? 'No trips yet' : (labels[data.status] || '');
-
-      statUsed.textContent      = data.total_days;
-      statRemaining.textContent = data.days_remaining;
-      statOver.textContent      = data.days_over > 0 ? '+' + data.days_over : '—';
-
-      if (data.window_start && data.window_end) {
-        windowNote.textContent =
-          `Window: ${fmtDate(data.window_start)} → ${fmtDate(data.window_end)}`;
-      }
+      const pill = document.getElementById('status-badge');
+      pill.className = 'status-pill ' + (trips.length === 0 ? 'neutral' : data.status);
+      document.getElementById('status-text').textContent = trips.length === 0
+        ? 'No trips yet'
+        : { ok: 'Within limit', warning: 'Approaching limit', over: 'Over limit' }[data.status];
+      document.getElementById('status-sublabel').textContent =
+        data.window_start && data.window_end
+          ? `Window: ${fmtDate(data.window_start)} – ${fmtDate(data.window_end)}`
+          : '\u00a0';
     }
 
-    // ── Render trips ─────────────────────────────────────────────
+    // ── Render: forecast strip ────────────────────────────────────
+    function renderForecastRow(data) {
+      const used = data.total_days;
 
-    function renderTrips(processed) {
-      const list = document.getElementById('trips-list');
+      document.getElementById('fc-used').textContent      = used;
+      document.getElementById('fc-remaining').textContent = data.days_remaining;
 
-      if (!processed || processed.length === 0) {
-        list.innerHTML = `
-          <li class="empty-state">
-            <div class="icon">✈️</div>
-            <div>No trips added yet.<br>Add your first trip above.</div>
-          </li>`;
+      const fc = document.getElementById('fc-progress');
+      fc.style.width           = Math.min(used / 90 * 100, 100) + '%';
+      fc.style.backgroundColor = progressColor(used);
+      document.getElementById('fc-used-sub').textContent =
+        `${used} of 90 days · window from ${fmtDate(data.window_start)}`;
+      document.getElementById('fc-over-note').textContent =
+        data.days_over > 0 ? `${data.days_over}d over limit` : '\u00a0';
+
+      const fcPill = document.getElementById('fc-status-badge');
+      fcPill.className = 'status-pill ' + data.status;
+      document.getElementById('fc-status-text').textContent =
+        { ok: 'Within limit', warning: 'Approaching limit', over: 'Over limit' }[data.status];
+      document.getElementById('fc-status-sub').textContent =
+        `Based on all trips through ${fmtDate(data.effective_date)}`;
+    }
+
+    // ── Render: combined trips table ──────────────────────────────
+    function renderCombinedTrips() {
+      const tbody   = document.getElementById('trips-tbody');
+      const todayStr = toISODate(new Date());
+
+      // Build unified row list
+      const rows = [];
+
+      lastPastResults.forEach(t => {
+        const orig = trips.find(o =>
+          o.arrival === t.arrival && o.departure === t.departure && o.country === t.country
+        );
+        const isActive = t.arrival <= todayStr && t.departure >= todayStr;
+        rows.push({
+          ...t,
+          rowKind:   isActive ? 'active' : 'past',
+          deleteId:  orig ? orig.id : '',
+          deleteFn:  'deleteTrip',
+          counted:   t.is_schengen && t.days_in_window > 0 ? t.days_in_window : null,
+          countedNote: t.is_schengen && t.days_in_window === 0 ? 'outside window' : null,
+        });
+      });
+
+      lastPlanResults.forEach(t => {
+        const orig = plannedTrips.find(o =>
+          o.arrival === t.arrival && o.departure === t.departure && o.country === t.country
+        );
+        const isActive = t.arrival <= todayStr && t.departure >= todayStr;
+        const selfDays = t.is_schengen ? (t.days_after_trip - t.days_on_arrival) : null;
+        rows.push({
+          ...t,
+          rowKind:  isActive ? 'active' : 'planned',
+          deleteId: orig ? orig.id : '',
+          deleteFn: 'deletePlannedTrip',
+          counted:  selfDays > 0 ? selfDays : null,
+          days_in_window: selfDays || 0,
+        });
+      });
+
+      // Sort newest first
+      rows.sort((a, b) => b.arrival.localeCompare(a.arrival));
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr class="table-empty"><td colspan="8">
+          <div class="empty-icon">✈️</div>No trips recorded yet — add your first trip above.
+        </td></tr>`;
         return;
       }
 
-      // Merge processed results back with original ids
-      const byId = {};
-      trips.forEach(t => byId[t.id] = t);
+      let pastIdx = 0;
+      tbody.innerHTML = rows.map(t => {
+        let rowClass = '';
+        if      (t.rowKind === 'active')  rowClass = 'row-active';
+        else if (t.rowKind === 'planned') rowClass = 'row-planned';
+        else {
+          rowClass = pastIdx % 2 === 1 ? 'row-past-alt' : '';
+          pastIdx++;
+        }
 
-      list.innerHTML = processed.map(t => {
-        // Find the matching original trip to get id
-        const orig = trips.find(o =>
-          o.arrival === t.arrival &&
-          o.departure === t.departure &&
-          o.country === t.country
-        );
-        const id = orig ? orig.id : '';
+        // Counted cell
+        let countedCell;
+        if (t.counted !== null && t.counted !== undefined) {
+          countedCell = `<td class="td-counted">${t.counted}d</td>`;
+        } else if (t.countedNote) {
+          countedCell = `<td class="td-muted" title="${esc(t.countedNote)}">—</td>`;
+        } else {
+          countedCell = `<td class="td-muted">—</td>`;
+        }
 
-        const daysLabel = t.is_schengen
-          ? (t.days_in_window > 0
-              ? `${t.days_in_window} day${t.days_in_window !== 1 ? 's' : ''} counted`
-              : `${t.trip_duration} day${t.trip_duration !== 1 ? 's' : ''} (outside window)`)
-          : `${t.trip_duration} day${t.trip_duration !== 1 ? 's' : ''}`;
+        // Type badges
+        const schengenBadge = t.is_schengen
+          ? `<span class="badge badge-blue">Schengen</span>`
+          : `<span class="badge badge-gray">Non-Schengen</span>`;
+        const kindBadge =
+          t.rowKind === 'active'  ? `<span class="badge badge-green">Active</span>` :
+          t.rowKind === 'planned' ? `<span class="badge badge-purple">Planned</span>` : '';
 
-        const badge = t.is_schengen
-          ? `<span class="trip-badge badge-schengen">Schengen</span>`
-          : `<span class="trip-badge badge-other">Not counted</span>`;
-
-        return `
-          <li class="trip-item ${t.is_schengen ? '' : 'non-schengen'}">
-            <span class="trip-flag">${countryFlag(t.country)}</span>
-            <div class="trip-info">
-              <div class="trip-country">${esc(t.country)}</div>
-              <div class="trip-dates">${fmtDate(t.arrival)} → ${fmtDate(t.departure)}</div>
-            </div>
-            <div class="trip-right">
-              <span class="trip-days">${daysLabel}</span>
-              ${badge}
-            </div>
-            <button class="btn-delete" onclick="deleteTrip('${id}')" title="Remove trip">✕</button>
-          </li>`;
+        return `<tr class="${rowClass}">
+          <td class="td-flag">${countryFlag(t.country)}</td>
+          <td class="td-country">${esc(t.country)}</td>
+          <td class="td-date">${fmtDate(t.arrival)}</td>
+          <td class="td-date">${fmtDate(t.departure)}</td>
+          <td class="td-num">${t.trip_duration}d</td>
+          ${countedCell}
+          <td class="td-badges">${kindBadge}${kindBadge ? ' ' : ''}${schengenBadge}</td>
+          <td class="td-action">
+            <button class="btn-row-delete" onclick="${t.deleteFn}('${t.deleteId}')" title="Remove">✕</button>
+          </td>
+        </tr>`;
       }).join('');
     }
 
-    // ── Helpers ──────────────────────────────────────────────────
+    // ── Helpers ───────────────────────────────────────────────────
+    function toISODateStatic(d) {
+      // Safe static version usable before flatpickr loads
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function progressColor(days) {
+      if (days > 75) return '#dc2626';
+      if (days > 60) return '#d97706';
+      return '#16a34a';
+    }
 
     function fmtDate(iso) {
       const [y, m, d] = iso.split('-');
@@ -526,11 +967,17 @@
       return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`;
     }
 
-    function esc(s) {
-      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    function fmtDateObj(d) {
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
     }
 
-    // Simple flag emoji from country name (covers common Schengen + listed countries)
+    function toISODate(d) { return toISODateStatic(d); }
+
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
     const FLAGS = {
       'Austria':'🇦🇹','Belgium':'🇧🇪','Croatia':'🇭🇷','Czech Republic':'🇨🇿',
       'Denmark':'🇩🇰','Estonia':'🇪🇪','Finland':'🇫🇮','France':'🇫🇷',
@@ -547,18 +994,11 @@
       'San Marino':'🇸🇲','Serbia':'🇷🇸','Turkey':'🇹🇷','Ukraine':'🇺🇦',
       'United Kingdom':'🇬🇧','United States':'🇺🇸','Vatican City':'🇻🇦',
     };
-    function countryFlag(country) { return FLAGS[country] || '🌍'; }
+    function countryFlag(c) { return FLAGS[c] || '🌍'; }
 
-    // ── Keyboard: Enter submits form ─────────────────────────────
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && (
-        e.target.id === 'arrival' ||
-        e.target.id === 'departure' ||
-        e.target.id === 'country'
-      )) addTrip();
-    });
-
-    // ── Init ─────────────────────────────────────────────────────
+    // ── Boot ──────────────────────────────────────────────────────
+    initWindowCard();
+    initPickers();
     recalculate();
   </script>
 </body>
